@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Orbital Pipeline Deck — CS2011</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <span class="hdr-tag">CS2011 · Plaksha University</span>
+      <h1 class="hdr-title">Orbital <em>Pipeline</em> Deck</h1>
+      <p class="hdr-sub">Pipeline Hazard Simulator</p>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-stages" id="hdr-stages"></div>
+      <div class="live-badge"><span class="live-dot"></span>Live</div>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="panel">
+
+      <!-- Config -->
+      <section class="section">
+        <p class="section-label">Pipeline Mode</p>
+        <div class="seg-ctrl">
+          <input type="radio" name="pm" id="pm5" value="5" checked/>
+          <label for="pm5">5-Stage</label>
+          <input type="radio" name="pm" id="pm4" value="4"/>
+          <label for="pm4">4-Stage</label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">Data Forwarding</span>
+            <span class="toggle-hint">EX / MEM → EX paths</span>
+          </div>
+          <label class="sw" for="fwdt">
+            <input type="checkbox" id="fwdt"/>
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">Split Register</span>
+            <span class="toggle-hint">WB writes 1st · ID reads 2nd</span>
+          </div>
+          <label class="sw" for="splitt">
+            <input type="checkbox" id="splitt" checked/>
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </label>
+        </div>
+
+        <div class="cfg-note" id="cfg-info"></div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- Instructions -->
+      <section class="section">
+        <p class="section-label">Instructions <span class="count-pill" id="icnt">0 / 10</span></p>
+        <div class="edit-banner" id="ebanner">Editing instruction <strong id="eidx"></strong></div>
+
+        <div class="form-row">
+          <div class="form-group" style="flex:0 0 72px">
+            <label class="form-label">Op</label>
+            <select id="selop">
+              <option>ADD</option><option>SUB</option><option>MUL</option>
+              <option>AND</option><option>OR</option><option>LW</option><option>SW</option>
+            </select>
+          </div>
+          <div class="form-group" id="grd">
+            <label class="form-label" id="lrd">Rd</label>
+            <select id="selrd"></select>
+          </div>
+          <div class="form-group" id="grs">
+            <label class="form-label" id="lrs">Rs</label>
+            <select id="selrs"></select>
+          </div>
+          <div class="form-group" id="grt">
+            <label class="form-label" id="lrt">Rt</label>
+            <select id="selrt"></select>
+          </div>
+          <div class="form-group" id="goff" style="display:none;flex:0 0 52px">
+            <label class="form-label">Off</label>
+            <input type="number" id="seloff" value="0" min="-999" max="999"/>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-add"   id="btnadd">+ Add</button>
+          <button class="btn btn-upd"   id="btnupd" style="display:none">✓ Update</button>
+          <button class="btn btn-ghost" id="btncan" style="display:none">Cancel</button>
+        </div>
+
+        <ul class="instr-list" id="ilist"></ul>
+
+        <div class="syntax-hint">
+          <span class="sh-op alu">ALU</span> Rd, Rs, Rt &nbsp;·&nbsp;
+          <span class="sh-op lw">LW</span> Rd, off(Rs) &nbsp;·&nbsp;
+          <span class="sh-op sw">SW</span> Rt, off(Rs)
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- Controls -->
+      <section class="section">
+        <p class="section-label">Simulation</p>
+        <div class="ctrl-grid">
+          <button class="ctrl-btn run"   id="btnrun">▶ Run</button>
+          <button class="ctrl-btn step"  id="btnstep">⏭ Step</button>
+          <button class="ctrl-btn auto"  id="btnauto">⏩ Auto</button>
+          <button class="ctrl-btn reset" id="btnrst">↺ Reset</button>
+        </div>
+
+        <div class="speed-row">
+          <span class="speed-label">Speed</span>
+          <input type="range" id="spd" min="100" max="2000" value="600" step="100" class="slider"/>
+          <span class="speed-val" id="spdv">600ms</span>
+        </div>
+
+        <div class="status-bar">
+          <span class="status-msg" id="smsg">Ready — add instructions and press Run</span>
+          <span class="status-cc">CC <strong id="cdisp">0</strong></span>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT AREA -->
+    <div class="content">
+
+      <!-- Legend strip -->
+      <div class="legend-strip" id="leg">
+        <div class="leg-item"><span class="chip chip-IF">IF</span>Fetch</div>
+        <div class="leg-item"><span class="chip chip-ID">ID</span>Decode</div>
+        <div class="leg-item"><span class="chip chip-EX">EX</span>Execute</div>
+        <div class="leg-item" id="leg-mem">
+          <span class="chip chip-MEM" id="leg-mem-dot">MEM</span>
+          <span id="leg-mem-lbl">Memory</span>
+        </div>
+        <div class="leg-item" id="leg-wb"><span class="chip chip-WB">WB</span>Write-Back</div>
+        <div class="leg-item"><span class="chip chip-STALL">—</span>Stall</div>
+        <div class="leg-item" id="leg-fwd" style="display:none"><span class="chip chip-FWD">FWD</span>Forwarded</div>
+        <div class="leg-mode" id="tmodebadge"></div>
+      </div>
+
+      <!-- Pipeline Table -->
+      <div class="content-card">
+        <div class="card-head">
+          <span class="card-label">Pipeline Execution</span>
+          <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+        </div>
+        <div id="tcontent">
+          <div class="idle-state">
+            <div class="idle-icon">⊡</div>
+            <div class="idle-text">Pipeline idle — add instructions,<br>then press <strong>Run</strong> or <strong>Step</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row" id="statsp" style="display:none">
+        <div class="stat-chip">
+          <div class="stat-val" id="stcyc">—</div>
+          <div class="stat-key">Total Cycles</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-val" id="stin">—</div>
+          <div class="stat-key">Instructions</div>
+        </div>
+        <div class="stat-chip accent-amber">
+          <div class="stat-val" id="stst">—</div>
+          <div class="stat-key">Stall Cycles</div>
+        </div>
+        <div class="stat-chip accent-rose">
+          <div class="stat-val" id="sthz">—</div>
+          <div class="stat-key">RAW Hazards</div>
+        </div>
+      </div>
+
+      <!-- Hazard Analysis -->
+      <div class="content-card">
+        <div class="card-head"><span class="card-label">Hazard Analysis</span></div>
+        <div id="hzcontent">
+          <div class="idle-state" style="padding:1.5rem">
+            <div class="idle-icon" style="font-size:1.5rem">◎</div>
+            <div class="idle-text">No simulation running</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forwarding paths -->
+      <div class="content-card" id="fwdp" style="display:none">
+        <div class="card-head"><span class="card-label">Active Forwarding Paths</span></div>
+        <ul class="fwd-list" id="fwdlist"></ul>
+      </div>
+
+      <!-- Comparison (no CPI/IPC/Speedup) -->
+      <div class="content-card" id="cmpp" style="display:none">
+        <div class="card-head"><span class="card-label">Forwarding Comparison</span></div>
+        <div class="cmp-grid" id="cmpgrid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
